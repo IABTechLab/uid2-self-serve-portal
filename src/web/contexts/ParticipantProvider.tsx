@@ -116,9 +116,9 @@ function ParticipantProvider({ children }: Readonly<{ children: ReactNode }>) {
 
   useEffect(() => {
     if (!participant || (parsedParticipantId && parsedParticipantId !== participant?.id)) {
-      loadParticipant();
+      loadParticipant().catch(throwError);
     }
-  }, [participant, parsedParticipantId, loadParticipant]);
+  }, [participant, parsedParticipantId, loadParticipant, throwError]);
 
   const participantContext = useMemo(
     () => ({

@@ -1,4 +1,5 @@
 import { useKeycloak } from '../contexts/KeycloakProvider';
+import { toastOnError } from '../utils/apiError';
 import { RouteErrorBoundary } from '../utils/RouteErrorBoundary';
 import { PortalRoute } from './routeUtils';
 
@@ -12,7 +13,9 @@ function Logout() {
   // redirects it to log into its current path. Invitees whose invite email redirects here
   // then get trapped bouncing between login and /logout (UID2-7444). The origin lets them log
   // in fresh, preserving the UID2-1579 session-teardown intent.
-  keycloak?.logout({ redirectUri: window.location.origin });
+  keycloak
+    ?.logout({ redirectUri: window.location.origin })
+    .catch(toastOnError('Could not log out. Please refresh the page and try again.'));
   return <h1>Logging out...</h1>;
 }
 export const LogoutRoute: PortalRoute = {

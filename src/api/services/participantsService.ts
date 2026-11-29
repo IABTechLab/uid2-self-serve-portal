@@ -96,9 +96,7 @@ export const getUserParticipants = async (
     .select('id', 'name')
     .whereExists(Participant.relatedQuery('participantToUserRoles').where('userId', userId))
     .withGraphFetched('participantToUserRoles')
-    .modifyGraph('participantToUserRoles', (row) => {
-      row.where('userId', userId);
-    });
+    .modifyGraph('participantToUserRoles', (row) => row.where('userId', userId));
 };
 
 export const getParticipantsBySiteIds = async (siteIds: number[]) => {
@@ -303,7 +301,7 @@ export const updateParticipant = async (participant: Participant, req: UserParti
       await updateParticipantApiRoles(participant, apiRoles, trx);
     });
     const types = await getParticipantTypesByIds(participantTypeIds);
-    setSiteClientTypes({ siteId: participant.siteId, types }, traceId);
+    await setSiteClientTypes({ siteId: participant.siteId, types }, traceId);
   });
 };
 
@@ -355,7 +353,7 @@ export const sendParticipantApprovedEmail = async (users: User[], traceId: Trace
     template: 'accountHasBeenConfirmed',
     to: users.map((user) => ({ name: user.fullName(), email: user.email })),
   };
-  emailService.sendEmail(emailArgs, traceId);
+  await emailService.sendEmail(emailArgs, traceId);
 };
 
 export async function updatePrimaryContact(

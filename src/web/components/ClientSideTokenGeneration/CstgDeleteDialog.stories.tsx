@@ -24,7 +24,7 @@ export const SingleDomain = () => {
           onOpenChange={() => setIsOpen(!isOpen)}
           cstgValues={domain}
           onRemoveCstgValues={() => {
-            Promise.resolve(console.log(`Disabling Domain: ${JSON.stringify(domain)}`));
+            console.log(`Disabling Domain: ${JSON.stringify(domain)}`);
             setIsOpen(!isOpen);
           }}
           cstgValueType={CstgValueType.Domain}
@@ -48,7 +48,7 @@ export const MultipleDomains = () => {
           onOpenChange={() => setIsOpen(!isOpen)}
           cstgValues={domains}
           onRemoveCstgValues={() => {
-            Promise.resolve(console.log(`Disabling Domains: ${JSON.stringify(domains)}`));
+            console.log(`Disabling Domains: ${JSON.stringify(domains)}`);
             setIsOpen(!isOpen);
           }}
           cstgValueType={CstgValueType.Domain}
@@ -72,7 +72,7 @@ export const SingleMobileAppID = () => {
           onOpenChange={() => setIsOpen(!isOpen)}
           cstgValues={appId}
           onRemoveCstgValues={() => {
-            Promise.resolve(console.log(`Disabling Mobile App ID: ${JSON.stringify(appId)}`));
+            console.log(`Disabling Mobile App ID: ${JSON.stringify(appId)}`);
             setIsOpen(!isOpen);
           }}
           cstgValueType={CstgValueType.MobileAppId}
@@ -96,7 +96,7 @@ export const MultipleMobileAppIDs = () => {
           onOpenChange={() => setIsOpen(!isOpen)}
           cstgValues={appIds}
           onRemoveCstgValues={() => {
-            Promise.resolve(console.log(`Disabling Mobile App IDs: ${JSON.stringify(appIds)}`));
+            console.log(`Disabling Mobile App IDs: ${JSON.stringify(appIds)}`);
             setIsOpen(!isOpen);
           }}
           cstgValueType={CstgValueType.MobileAppId}

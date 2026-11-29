@@ -51,7 +51,7 @@ export const sendEmail = async (
     ],
   };
   try {
-    sgMail.send(message);
+    await sgMail.send(message);
   } catch (err: unknown) {
     const { errorLogger } = getLoggers();
 

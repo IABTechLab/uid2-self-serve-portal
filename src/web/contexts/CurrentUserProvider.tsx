@@ -41,7 +41,8 @@ function CurrentUserProvider({ children }: Readonly<{ children: ReactNode }>) {
 
   useEffect(() => {
     if (keycloak.token) {
-      loadUser();
+      // loadUser handles its own errors and never rejects.
+      loadUser().catch(() => {});
     } else {
       setIsLoading(false);
     }

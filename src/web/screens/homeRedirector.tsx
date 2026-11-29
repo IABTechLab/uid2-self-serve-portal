@@ -45,7 +45,9 @@ export function HomeRedirector() {
       }
     };
     if (!participantId) {
-      loadParticipant();
+      // This effect can run before the current user has loaded, when the request is not yet
+      // authenticated and fails. It re-runs once `user` is set, so a failure here is not fatal.
+      loadParticipant().catch(() => {});
     }
   }, [navigate, participantId, user]);
 

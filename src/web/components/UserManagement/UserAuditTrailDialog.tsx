@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { AuditTrailDTO } from '../../../api/entities/AuditTrail';
 import { UserDTO } from '../../../api/entities/User';
 import { GetUserAuditTrail } from '../../services/auditTrailService';
+import { toastOnError } from '../../utils/apiError';
 import AuditTrailTable from '../AuditTrail/AuditTrailTable';
 import { Dialog } from '../Core/Dialog/Dialog';
 import { Loading } from '../Core/Loading/Loading';
@@ -23,9 +24,12 @@ function UserAuditTrailDialog({ user, onOpenChange }: UserAuditTrailDialogProps)
     const getAuditTrail = async () => {
       const auditTrail = await GetUserAuditTrail(user.id);
       setUserAuditTrail(auditTrail);
-      setIsLoading(false);
     };
-    getAuditTrail();
+    getAuditTrail()
+      .catch(
+        toastOnError('Could not load the audit trail. Please close this dialog and try again.')
+      )
+      .finally(() => setIsLoading(false));
   }, [user]);
 
   return (

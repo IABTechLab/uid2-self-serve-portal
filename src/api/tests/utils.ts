@@ -52,8 +52,8 @@ let metricsTerminator: HttpTerminator | null = null;
 function useTestServer(useMetrics: boolean = false) {
   afterAll(async () => {
     if (api === null || terminator === null) throw Error('Server was not configured!');
-    terminator.terminate();
-    metricsTerminator?.terminate();
+    await terminator.terminate();
+    await metricsTerminator?.terminate();
     api = null;
     metricsServer = null;
     terminator = null;

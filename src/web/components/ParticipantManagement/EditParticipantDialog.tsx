@@ -72,15 +72,14 @@ function EditParticipantDialog({
 
   useEffect(() => {
     if (!participant.siteId) return;
-    (async () => {
-      try {
-        const isVisible = await GetParticipantVisibility(participant.id);
+    GetParticipantVisibility(participant.id)
+      .then((isVisible) => {
         formMethods.reset({ ...originalFormValues, visible: isVisible ?? true });
-      } catch {
+      })
+      .catch(() => {
         formMethods.reset({ ...originalFormValues, visible: false });
         setDisableVisibilityCheckbox(true);
-      }
-    })();
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [participant.id]);
 

@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { SuccessToast } from '../Popups/Toast';
+import { ErrorToast, SuccessToast } from '../Popups/Toast';
 
 import './CopySecretButton.scss';
 
@@ -15,8 +15,10 @@ type CopyKeyButtonProps = Readonly<{
 
 function CopyKeyButton({ secret }: CopyKeyButtonProps) {
   const copyKey = (): void => {
-    SuccessToast(`${secret.valueName} copied to clipboard.`);
-    navigator.clipboard.writeText(secret.value);
+    navigator.clipboard
+      .writeText(secret.value)
+      .then(() => SuccessToast(`${secret.valueName} copied to clipboard.`))
+      .catch(() => ErrorToast(`Could not copy ${secret.valueName.toLowerCase()} to clipboard.`));
   };
 
   return (

@@ -92,7 +92,8 @@ export function KeycloakProvider({
       }
     };
 
-    initKeycloak();
+    // initKeycloak handles its own errors and never rejects.
+    initKeycloak().catch(() => {});
   }, [authClient, initOptions, handleTokens, setupKeycloakHandlers]);
 
   // Session timeout detection

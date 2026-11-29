@@ -7,6 +7,11 @@ import { Bidder, Generator, Mapper, Sharer } from './KeyHelper';
 
 const writeText = jest.fn();
 
+// Jest's resetMocks clears implementations before each test, so the resolved value is set here.
+beforeEach(() => {
+  writeText.mockResolvedValue(undefined);
+});
+
 Object.assign(navigator, {
   clipboard: {
     writeText,

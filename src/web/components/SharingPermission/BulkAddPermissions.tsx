@@ -97,7 +97,8 @@ export function BulkAddPermissions({
   }, [hasCheckedType]);
 
   const handleSave = (data: BulkAddPermissionsForm) => {
-    onBulkAddSharingPermission(getCheckedParticipantTypeNames(data));
+    // The parent handler shows the error toast; its rethrow needs no further handling here.
+    onBulkAddSharingPermission(getCheckedParticipantTypeNames(data)).catch(() => {});
   };
 
   const savePermissionsButton = (
