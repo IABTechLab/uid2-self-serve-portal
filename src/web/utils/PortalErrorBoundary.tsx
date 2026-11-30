@@ -11,12 +11,14 @@ import './PortalErrorBoundary.scss';
 function PortalErrorComponent(props: Readonly<RenderedErrorProps>) {
   const { errorId, errorHash } = props;
 
-  const { keycloak } = useKeycloak();
+  const { keycloak, initialized } = useKeycloak();
   const logout = useCallback(() => {
+    // keycloak-js cannot log out until init() has run.
+    if (!initialized) return;
     keycloak
       ?.logout()
       .catch(toastOnError('Could not log out. Please refresh the page and try again.'));
-  }, [keycloak]);
+  }, [keycloak, initialized]);
 
   return (
     <div className='portal-error-boundary'>

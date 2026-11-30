@@ -59,10 +59,12 @@ export function App() {
   const { LoggedInUser } = useContext(CurrentUserContext);
   const { keycloak, initialized } = useKeycloak();
   const logout = useCallback(() => {
+    // keycloak-js cannot log out until init() has run.
+    if (!initialized) return;
     keycloak
       ?.logout()
       .catch(toastOnError('Could not log out. Please refresh the page and try again.'));
-  }, [keycloak]);
+  }, [keycloak, initialized]);
 
   const setDarkMode = (darkMode: boolean) => {
     if (darkMode) {
