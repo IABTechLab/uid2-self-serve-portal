@@ -49,6 +49,7 @@ services:
         condition: service_healthy
     volumes:
       - ./keycloak/realm:/opt/keycloak/realm-source
+      - ./keycloak/local-dev:/opt/keycloak/local-dev
       - ./keycloak/themes:/opt/keycloak/themes
       - ./keycloak/data:/opt/keycloak/data
       - ./keycloak/start.sh:/opt/keycloak/start.sh

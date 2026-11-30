@@ -1,0 +1,35 @@
+{
+  "realm": "self-serve-portal",
+  "users": [
+    {
+      "username": "test_user@example.com",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "User",
+      "email": "test_user@example.com",
+      "attributes": {
+        "groups": ["prod-uid2.0-support"]
+      },
+      "realmRoles": ["default-roles-self-serve-portal", "developer"],
+      "clientRoles": {
+        "self_serve_portal_apis": ["api-participant-member"]
+      }
+    },
+    {
+      "username": "sample_user@example.com",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sample",
+      "lastName": "User",
+      "email": "sample_user@example.com",
+      "attributes": {
+        "okta-groups": ["developer-elevated"]
+      },
+      "realmRoles": ["default-roles-self-serve-portal", "developer-elevated"],
+      "clientRoles": {
+        "self_serve_portal_apis": ["api-participant-member"]
+      }
+    }
+  ]
+}

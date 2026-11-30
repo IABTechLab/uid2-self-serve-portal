@@ -245,14 +245,14 @@ The following steps describe the minimal steps required to successfully log in t
    ```
    Successfully running this will result in the self-serve-portal opening in the browser.
    You may need to refresh the page once as an error often occurs on the first run.
-1. A test user is created automatically in in the seed data but you must set a password. Go to http://localhost:3000/ and click the `Forgot Password` button.
+1. The local test users are created in Keycloak from `keycloak/local-dev/self-serve-portal-users-0.json` each time the Keycloak container starts, and in the portal database by the seed data. They have no password, so you must set one, and set it again after each Keycloak restart. Go to http://localhost:3000/ and click the `Forgot Password` button.
 1. Enter the following test email address: `sample_user@example.com` and click `Request Password Reset`
 1. Go to local MailHog at http://localhost:18025/ and you will see an email from `noreply@unifiedid.com` with the subject `Reset Password`
 1. Open the email and Click `Reset Password`
 1. Choose a password
 1. Log into the Self Service Portal (http://localhost:3000/)
 
-> **Note:** `sample_user@example.com` is pre-configured with superuser access and `test_user@example.com` with uid2support access. To change a user's access level, go to the [Keycloak admin console](http://localhost:18080/admin) → switch to the **self-serve-portal** realm (top-left dropdown) → **Users** → select the user → **Attributes** tab → set `okta-groups` to `developer-elevated` for superuser access, or set `groups` to `prod-uid2.0-support` for uid2support access, or remove the attribute for standard access.
+> **Note:** `sample_user@example.com` is pre-configured with superuser access and `test_user@example.com` with uid2support access. These users exist only in local development; deployed Keycloak images import `realm-export.json` alone, which contains no users apart from the backend's service account. To change a user's access level, go to the [Keycloak admin console](http://localhost:18080/admin) → switch to the **self-serve-portal** realm (top-left dropdown) → **Users** → select the user → **Attributes** tab → set `okta-groups` to `developer-elevated` for superuser access, or set `groups` to `prod-uid2.0-support` for uid2support access, or remove the attribute for standard access.
 
 #### Notes for Mac OSX Development:
 
