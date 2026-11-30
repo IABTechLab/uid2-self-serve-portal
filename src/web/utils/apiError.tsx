@@ -57,5 +57,5 @@ export const handleErrorToast = (e: unknown) => {
  */
 export const toastOnError = (message: string) => (e: unknown) => {
   const hash = isError(e) ? getErrorHash(e) : '';
-  ErrorToast(hash.length > 0 ? `${message}: (${hash})` : message);
+  ErrorToast(hash.length > 0 ? `${message} (error hash: ${hash})` : message);
 };
