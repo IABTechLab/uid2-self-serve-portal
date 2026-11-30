@@ -25,9 +25,9 @@ However, if you must generate a new client secret, please do the following:
 
 ## Reset Realm
 
-You might need to do this if the realm configuration has been updated by someone on another branch. If you update your own Keycloak realm configuration, make sure you include the changes in your PR by exporting the realm and updating `keycloak\realm\realm-export.json`.
+You might need to do this if the realm configuration has been updated by someone on another branch. If you update your own Keycloak realm configuration, make sure you include the changes in your PR by copying the settings you changed into `keycloak\realm\realm-export.json`.
 
-> **Warning:** copy only the settings you changed into `realm-export.json`; don't overwrite it with a full export. Every deployed environment imports this file, so it must not contain users or credentials, and its user profile is stored in a specific format (see [keycloak/CLAUDE.md](keycloak/CLAUDE.md)). `src/api/tests/realmExport.test.ts` checks both.
+> **Warning:** don't overwrite `realm-export.json` with a full realm export. Every deployed environment imports this file, so it must not contain users or credentials, and its user profile is stored in a specific format (see [keycloak/CLAUDE.md](keycloak/CLAUDE.md)). `src/api/tests/realmExport.test.ts` checks both.
 
 ```
 docker compose restart keycloak
