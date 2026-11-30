@@ -18,6 +18,7 @@ const sampleParticipant = {
   crmAgreementNumber: '86753099',
   dateApproved: new Date('2023-08-15 18:48:16.2000000'),
 };
+// Must match the Keycloak users in keycloak/local-dev/self-serve-portal-users-0.json.
 const sampleUserData: Optional<UserType, 'id'>[] = [
   {
     email: 'test_user@example.com',

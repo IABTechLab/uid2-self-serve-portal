@@ -582,68 +582,6 @@
       },
       "notBefore": 0,
       "groups": []
-    },
-    {
-      "id": "17ed64d5-5e9a-40b9-90f1-261596510e39",
-      "createdTimestamp": 1681188848059,
-      "username": "test_user@example.com",
-      "enabled": true,
-      "totp": false,
-      "emailVerified": true,
-      "firstName": "Test",
-      "lastName": "User",
-      "email": "test_user@example.com",
-      "attributes": {
-        "groups": ["prod-uid2.0-support"]
-      },
-      "credentials": [
-        {
-          "id": "0b03b694-e141-44b4-803c-e94c5e8ed449",
-          "type": "password",
-          "createdDate": 1681188848106,
-          "secretData": "{\"value\":\"2zxihlIYp974aAsCkuPfvCPSWGSLi+jhynpEwgb/eBlAmMTSB1BJR/xV8aotyKzmtU4dPq9zRY4YUO55WwL9ow==\",\"salt\":\"IiABP6whWj8fuudgJVaUQQ==\",\"additionalParameters\":{}}",
-          "credentialData": "{\"hashIterations\":27500,\"algorithm\":\"pbkdf2-sha256\",\"additionalParameters\":{}}"
-        }
-      ],
-      "disableableCredentialTypes": [],
-      "requiredActions": [],
-      "realmRoles": ["default-roles-self-serve-portal", "developer"],
-      "clientRoles": {
-        "self_serve_portal_apis": ["api-participant-member"]
-      },
-      "notBefore": 0,
-      "groups": []
-    },
-    {
-      "id": "17ed64d5-5e9a-40b9-90f1-261596510e38",
-      "createdTimestamp": 1681188848059,
-      "username": "sample_user@example.com",
-      "enabled": true,
-      "totp": false,
-      "emailVerified": true,
-      "firstName": "Sample",
-      "lastName": "User",
-      "email": "sample_user@example.com",
-      "attributes": {
-        "okta-groups": ["developer-elevated"]
-      },
-      "credentials": [
-        {
-          "id": "0b03b694-e141-44b4-803c-e94c5e8ed448",
-          "type": "password",
-          "createdDate": 1681188848106,
-          "secretData": "{\"value\":\"2zxihlIYp974aAsCkuPfvCPSWGSLi+jhynpEwgb/eBlAmMTSB1BJR/xV8aotyKzmtU4dPq9zRY4YUO55WwL9ow==\",\"salt\":\"IiABP6whWj8fuudgJVaUQQ==\",\"additionalParameters\":{}}",
-          "credentialData": "{\"hashIterations\":27500,\"algorithm\":\"pbkdf2-sha256\",\"additionalParameters\":{}}"
-        }
-      ],
-      "disableableCredentialTypes": [],
-      "requiredActions": [],
-      "realmRoles": ["default-roles-self-serve-portal", "developer-elevated"],
-      "clientRoles": {
-        "self_serve_portal_apis": ["api-participant-member"]
-      },
-      "notBefore": 0,
-      "groups": []
     }
   ],
   "clients": [
@@ -1798,7 +1736,10 @@
         "id": "63249e4e-cf5f-4f3a-a987-d59d54718289",
         "providerId": "declarative-user-profile",
         "subComponents": {},
-        "config": {}
+        "config": {
+          "config-pieces-count": ["1"],
+          "config-piece-0": ["{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"required\":{\"roles\":[\"user\"]},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"}],\"unmanagedAttributePolicy\":\"ADMIN_EDIT\"}"]
+        }
       }
     ],
     "org.keycloak.keys.KeyProvider": [
@@ -2539,7 +2480,7 @@
     "actionTokenGeneratedByUserLifespan-execute-actions": "",
     "actionTokenGeneratedByUserLifespan-verify-email": "",
     "clientOfflineSessionIdleTimeout": "0",
-    "userProfileEnabled": "false",
+    "userProfileEnabled": "true",
     "actionTokenGeneratedByUserLifespan-reset-credentials": "",
     "cibaInterval": "5",
     "realmReusableOtpCode": "false",

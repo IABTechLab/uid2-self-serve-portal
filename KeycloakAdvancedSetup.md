@@ -28,12 +28,11 @@ However, if you must generate a new client secret, please do the following:
 You might need to do this if the realm configuration has been updated by someone on another branch. If you update your own Keycloak realm configuration, make sure you include the changes in your PR by exporting the realm and updating `keycloak\realm\realm-export.json`.
 
 ```
-docker exec -it uid2_selfserve_keycloak /bin/sh -c "/opt/keycloak/bin/kc.sh import --file /opt/keycloak/data/import/realm-export.json --override true;exit 0"
 docker compose restart keycloak
 ```
 
-This script imports the [realm-export.json](https://github.com/IABTechLab/uid2-self-serve-portal/blob/main/keycloak/realm/realm-export.json) to the keycloak and override realm if exists.\
-It is important to note that all the users in the realm will be removed. You may also need to re-generate your client secrets (see the main Keycloak setup entry above).
+On every start, `keycloak/start.sh` imports the [realm-export.json](https://github.com/IABTechLab/uid2-self-serve-portal/blob/main/keycloak/realm/realm-export.json) and overrides the realm if it exists, together with the local-dev users in `keycloak/local-dev/self-serve-portal-users-0.json`.\
+It is important to note that all other users in the realm will be removed, and the local-dev users lose any password you set. You may also need to re-generate your client secrets (see the main Keycloak setup entry above).
 
 ## Enable blocking account creation by free email providers
 
