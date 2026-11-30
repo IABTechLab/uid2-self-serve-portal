@@ -12,7 +12,7 @@
 The file declares `"keycloakVersion": "20.0.3"`, so on import Keycloak runs every realm migration from 21 onwards against it. Two of them rewrite the user profile:
 
 - `MigrateTo24_0_0` sets `unmanagedAttributePolicy` to `ENABLED` unless the realm attribute `userProfileEnabled` is `"true"`. The portal requires unmanaged attributes to be admin-only.
-- `MigrateTo23_0_0` (which runs only when `userProfileEnabled` is `"true"`) reads the profile from the pre-23 keys `config-pieces-count` / `config-piece-0`, converts it to `kc.user.profile.config`, and **deletes the whole user profile component** if `config-pieces-count` is missing.
+- `MigrateTo23_0_0` always runs, but converts the profile only when `userProfileEnabled` is `"true"`. It then reads the profile from the pre-23 keys `config-pieces-count` / `config-piece-0`, converts it to `kc.user.profile.config`, and **deletes the whole user profile component** if `config-pieces-count` is missing.
 
 So the `declarative-user-profile` component keeps its JSON in `config-piece-0` with `config-pieces-count: ["1"]`, and `userProfileEnabled` stays `"true"`. Writing the config as `kc.user.profile.config`, or removing `userProfileEnabled`, silently leaves new realms with unmanaged attributes enabled or with no profile config at all.
 
