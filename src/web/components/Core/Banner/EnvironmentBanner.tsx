@@ -24,7 +24,7 @@ function EnvironmentBanner() {
         if (e instanceof ApiError) throwError(e);
       }
     };
-    loadEnvironmentVariables();
+    loadEnvironmentVariables().catch(throwError);
   }, [throwError]);
 
   const { baseUrl, isDevelopment } = environment;

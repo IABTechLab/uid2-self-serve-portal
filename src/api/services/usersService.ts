@@ -124,7 +124,7 @@ export const getAllUsersFromParticipant = async (participant: Participant) => {
   return User.query().whereIn('id', participantUserIds).where('deleted', 0).where('locked', 0);
 };
 
-export const sendInviteEmailToExistingUser = (
+export const sendInviteEmailToExistingUser = async (
   participantName: string,
   existingUser: UserDTO,
   traceId: TraceId
@@ -140,7 +140,7 @@ export const sendInviteEmailToExistingUser = (
     template: 'inviteExistingUserToParticipant',
     to: existingUser.email,
   };
-  emailService.sendEmail(emailArgs, traceId);
+  await emailService.sendEmail(emailArgs, traceId);
 };
 
 export const createAndInviteKeycloakUser = async (
@@ -169,7 +169,7 @@ const addAndInviteUserToParticipant = async (
     userRoleId,
   });
   if (!isUid2Internal(existingUser.email)) {
-    sendInviteEmailToExistingUser(participant.name, existingUser, traceId);
+    await sendInviteEmailToExistingUser(participant.name, existingUser, traceId);
   }
 };
 

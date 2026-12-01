@@ -44,8 +44,12 @@ export function HomeRedirector() {
         navigate(`/participant/${currentParticipant.id}/home`);
       }
     };
-    if (!participantId) {
-      loadParticipant();
+    // Wait for the current user: the request needs an authenticated, known user, and this
+    // effect re-runs once `user` is set.
+    if (!participantId && user) {
+      // ParticipantProvider loads the same default participant and reports a failure to the
+      // error boundary, so a failure here only skips the redirect.
+      loadParticipant().catch(() => {});
     }
   }, [navigate, participantId, user]);
 

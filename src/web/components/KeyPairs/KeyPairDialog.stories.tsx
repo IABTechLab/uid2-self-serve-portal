@@ -21,7 +21,7 @@ export const Default = () => {
         <KeyPairDialog
           onOpenChange={() => setIsOpen(!isOpen)}
           onSubmitKeyPair={(form) => {
-            Promise.resolve(console.log(`Add new key pair ${JSON.stringify(form)}`));
+            console.log(`Add new key pair ${JSON.stringify(form)}`);
             setIsOpen(!isOpen);
           }}
           existingKeyPairs={[]}
@@ -43,7 +43,7 @@ export const WithKeyPair = () => {
         <KeyPairDialog
           onOpenChange={() => setIsOpen(!isOpen)}
           onSubmitKeyPair={(form) => {
-            Promise.resolve(console.log(`Add new key pair ${JSON.stringify(form)}`));
+            console.log(`Add new key pair ${JSON.stringify(form)}`);
             setIsOpen(!isOpen);
           }}
           existingKeyPairs={[]}

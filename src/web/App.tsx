@@ -15,6 +15,7 @@ import { CurrentUserContext } from './contexts/CurrentUserProvider';
 import { useKeycloak } from './contexts/KeycloakProvider';
 import { ParticipantContext, ParticipantProvider } from './contexts/ParticipantProvider';
 import { HomeRedirector } from './screens/homeRedirector';
+import { toastOnError } from './utils/apiError';
 import { PortalErrorBoundary } from './utils/PortalErrorBoundary';
 
 import 'react-toastify/dist/ReactToastify.min.css';
@@ -58,8 +59,12 @@ export function App() {
   const { LoggedInUser } = useContext(CurrentUserContext);
   const { keycloak, initialized } = useKeycloak();
   const logout = useCallback(() => {
-    keycloak?.logout();
-  }, [keycloak]);
+    // keycloak-js cannot log out until init() has run.
+    if (!initialized) return;
+    keycloak
+      ?.logout()
+      .catch(toastOnError('Could not log out. Please refresh the page and try again.'));
+  }, [keycloak, initialized]);
 
   const setDarkMode = (darkMode: boolean) => {
     if (darkMode) {

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { UserParticipantDTO } from '../../../api/entities/Participant';
 import { UserDTO } from '../../../api/entities/User';
 import { GetUserParticipants } from '../../services/participant';
+import { toastOnError } from '../../utils/apiError';
 import { Dialog } from '../Core/Dialog/Dialog';
 import { Loading } from '../Core/Loading/Loading';
 import UserParticipantsTable from './UserPartcipantsTable';
@@ -23,9 +24,12 @@ function UserParticipantsDialog({ user, onOpenChange }: UserParticipantsDialogPr
         await GetUserParticipants(user.id);
       setUserParticipants(participants);
       setElevatedRole(elevatedRoleFromKeycloak);
-      setIsLoading(false);
     };
-    getParticipants();
+    getParticipants()
+      .catch(
+        toastOnError('Could not load participants. Please close this dialog and try again.')
+      )
+      .finally(() => setIsLoading(false));
   }, [user]);
 
   return (

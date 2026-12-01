@@ -17,7 +17,8 @@ import { PortalErrorBoundary } from './web/utils/PortalErrorBoundary';
 import './web/index.scss';
 
 configureLogging();
-initializeFaro();
+// Telemetry is best-effort; the portal must load even if Faro fails to start.
+initializeFaro().catch(() => {});
 const router = createBrowserRouter([
   {
     // Re-direct legacy routes

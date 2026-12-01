@@ -49,3 +49,13 @@ export const handleErrorToast = (e: unknown) => {
   }
   throw e;
 };
+
+/**
+ * Returns a promise rejection handler that shows `message` as an error toast, followed by the
+ * backend error hash when the error carries one. The error's own message is not shown, so
+ * internal details never reach the user.
+ */
+export const toastOnError = (message: string) => (e: unknown) => {
+  const hash = isError(e) ? getErrorHash(e) : '';
+  ErrorToast(hash.length > 0 ? `${message} (error hash: ${hash})` : message);
+};

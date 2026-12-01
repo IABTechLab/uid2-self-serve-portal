@@ -31,7 +31,8 @@ export function SearchAndAddParticipants({
   const onHandleAddSites = () => {
     onOpenChangeAddPermissionsDialog();
     setSelectedSites(new Set());
-    onSharingPermissionsAdded(Array.from(selectedSites));
+    // The parent handler shows the error toast; its rethrow needs no further handling here.
+    onSharingPermissionsAdded(Array.from(selectedSites)).catch(() => {});
   };
 
   const sharingSiteIds = useMemo(() => {

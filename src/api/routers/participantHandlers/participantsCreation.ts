@@ -114,7 +114,7 @@ async function createParticipant(
     site = await addSite(newSite.name, newSite.description, newSite.types, traceId);
   } else {
     // existing site.  Update client types
-    setSiteClientTypes({ siteId: participantRequest.siteId, types }, traceId);
+    await setSiteClientTypes({ siteId: participantRequest.siteId, types }, traceId);
   }
   const apiRoles = await ApiRole.query().findByIds(participantRequest.apiRoles);
   const parsedParticipantRequest = ParticipantCreationAndApprovalPartial.parse({
@@ -160,7 +160,7 @@ async function createParticipant(
       await createAndInviteKeycloakUser(user.firstName, user.lastName, user.email);
     } else {
       const existingPortalUser = await findUserByEmail(user.email);
-      sendInviteEmailToExistingUser(newParticipant!.name, existingPortalUser!, traceId);
+      await sendInviteEmailToExistingUser(newParticipant!.name, existingPortalUser!, traceId);
     }
   });
 }

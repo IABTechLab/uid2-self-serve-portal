@@ -88,7 +88,9 @@ export function SearchBarFormInput<
 
   useEffect(() => {
     if (field.value !== undefined) {
-      trigger(inputName); // Trigger validation when the field value becomes defined
+      // Trigger validation when the field value becomes defined. Validation results are
+      // reported through form state, so a rejection carries nothing to surface.
+      trigger(inputName).catch(() => {});
     }
   }, [field.value, inputName, trigger]);
 

@@ -4,7 +4,6 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 import { SSP_SEND_GRID_API_KEY } from '../envars';
-import { getLoggers, TraceId } from '../helpers/loggingHelpers';
 import { EmailArgs, UID2Sender } from './emailTypes';
 
 type TemplateIdMapping = {
@@ -32,10 +31,7 @@ const findTemplate = (template: string): string => {
   throw Error('template not exist');
 };
 
-export const sendEmail = async (
-  { to, subject, templateData, template }: EmailArgs,
-  traceId: TraceId
-) => {
+export const sendEmail = async ({ to, subject, templateData, template }: EmailArgs) => {
   const message = {
     from: UID2Sender,
     templateId: findTemplate(template),
@@ -50,11 +46,5 @@ export const sendEmail = async (
       },
     ],
   };
-  try {
-    sgMail.send(message);
-  } catch (err: unknown) {
-    const { errorLogger } = getLoggers();
-
-    errorLogger.error(`Send email failed: ${err}`, traceId);
-  }
+  await sgMail.send(message);
 };

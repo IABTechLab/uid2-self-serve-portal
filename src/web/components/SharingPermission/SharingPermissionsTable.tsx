@@ -61,7 +61,8 @@ export function SharingPermissionsTableContent({
   const checkboxStatus = getSelectAllState(isSelectedAllManualAddedParticipant(), checkedSites);
 
   const handleDeletePermissions = (siteIdsToDelete: number[]) => {
-    onDeleteSharingPermission(siteIdsToDelete);
+    // The parent handler shows the error toast; its rethrow needs no further handling here.
+    onDeleteSharingPermission(siteIdsToDelete).catch(() => {});
     setCheckedSites(new Set());
   };
   const siteTypeOptions = ClientTypes.map((type) => ({
