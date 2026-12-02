@@ -287,3 +287,7 @@ CVE-2026-87018 exp:2027-10-29
 # CVE-2026-116689 — follow-redirects (HIGH). Not vulnerable.
 # See: UID2-8239
 CVE-2026-116689 exp:2027-11-02
+
+# CVE-2026-137199 — cross-spawn (CRITICAL). Not vulnerable.
+# See: UID2-8466
+CVE-2026-137199
