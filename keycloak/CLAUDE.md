@@ -9,7 +9,7 @@
 
 ## Event settings
 
-The realm saves user events and admin events, with admin event details, for three years. `enabledEventTypes` lists every type explicitly, because an empty list saves only the types Keycloak marks save-by-default. `--import-realm` skips realms that already exist, so a change to these settings must also be made by hand on each deployed realm.
+The realm saves user events and admin events, with admin event details, for three years. `enabledEventTypes` lists every type explicitly, because an empty list saves only the types Keycloak marks save-by-default. The list matches the `EventType` enum of the Keycloak version in `Dockerfile_keycloak`, so when that version changes, add any new types here and on each deployed realm, and update the count in `realmExport.test.ts`. `--import-realm` skips realms that already exist, so a change to these settings must also be made by hand on each deployed realm.
 
 ## The user profile is stored in Keycloak 20 format on purpose
 

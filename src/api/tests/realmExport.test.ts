@@ -44,6 +44,9 @@ describe('keycloak realm-export.json', () => {
     const threeYearsInSeconds = 3 * 365 * 24 * 60 * 60;
     expect(realm.eventsEnabled).toBe(true);
     // An empty list saves only Keycloak's save-by-default types, so the types are listed explicitly.
+    // The list is every EventType in the Keycloak version Dockerfile_keycloak ships (132 in 26.8.2).
+    expect(new Set(realm.enabledEventTypes).size).toBe(realm.enabledEventTypes?.length);
+    expect(realm.enabledEventTypes).toHaveLength(132);
     expect(realm.enabledEventTypes).toEqual(
       expect.arrayContaining([
         'LOGIN',
