@@ -12,6 +12,7 @@ type Realm = {
   users?: { username: string; credentials?: unknown[] }[];
   attributes?: Record<string, string>;
   components?: Record<string, { providerId: string; config: Record<string, string[]> }[]>;
+  clients?: { clientId: string; directAccessGrantsEnabled?: boolean }[];
 };
 
 const realmPath = path.resolve(process.cwd(), 'keycloak/realm/realm-export.json');
@@ -23,6 +24,14 @@ describe('keycloak realm-export.json', () => {
     expect(realm.users?.map((u) => u.username)).toEqual(['service-account-self_serve_portal_apis']);
     expect(realm.users?.every((u) => !u.credentials?.length)).toBe(true);
     expect(raw).not.toContain('secretData');
+  });
+
+  it('turns off direct access grants (the password grant) on every client', () => {
+    expect(realm.clients?.length).toBeGreaterThan(0);
+    const withPasswordGrant = realm.clients
+      ?.filter((c) => c.directAccessGrantsEnabled !== false)
+      .map((c) => c.clientId);
+    expect(withPasswordGrant).toEqual([]);
   });
 
   it('keeps unmanaged attributes admin-only after Keycloak import migrations', () => {
