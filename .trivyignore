@@ -294,3 +294,7 @@ CVE-2026-137199
 
 # See: UID2-8495
 CVE-2026-139998 exp:2027-01-07
+
+# CVE-2026-136270 — glibc, glibc-common, glibc-langpack-en (HIGH). Not vulnerable.
+# See: UID2-8568
+CVE-2026-136270 exp:2027-06-14
