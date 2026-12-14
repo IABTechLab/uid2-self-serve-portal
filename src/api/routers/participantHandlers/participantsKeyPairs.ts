@@ -2,8 +2,8 @@ import { Response } from 'express';
 import { z } from 'zod';
 
 import { AuditAction, AuditTrailEvents } from '../../entities/AuditTrail';
-import { siteIdNotSetError } from '../../helpers/errorHelpers';
-import { getTraceId } from '../../helpers/loggingHelpers';
+import { errorResponse, siteIdNotSetError } from '../../helpers/errorHelpers';
+import { getTraceId, TraceId } from '../../helpers/loggingHelpers';
 import { addKeyPair, getKeyPairsList, updateKeyPair } from '../../services/adminServiceClient';
 import {
   constructAuditTrailObject,
@@ -30,6 +30,15 @@ const keyPairSchema = z.object({
 const addKeyPairSchema = z.object({
   name: z.string(),
 });
+
+const isKeyPairOfSite = async (siteId: number, subscriptionId: string, traceId: TraceId) => {
+  const siteKeyPairs = await getKeyPairsList(siteId, traceId, true);
+  return siteKeyPairs.some((keyPair) => keyPair.subscriptionId === subscriptionId);
+};
+
+const keyPairNotFoundError = (req: UserParticipantRequest, res: Response) =>
+  errorResponse(req, res, 404, { message: 'Key pair not found' });
+
 export const handleAddKeyPair = async (req: UserParticipantRequest, res: Response) => {
   const { participant, user } = req;
   const { name } = addKeyPairSchema.parse(req.body);
@@ -70,12 +79,17 @@ export const handleUpdateKeyPair = async (req: UserParticipantRequest, res: Resp
     return siteIdNotSetError(req, res);
   }
 
+  if (!(await isKeyPairOfSite(participant.siteId, subscriptionId, traceId))) {
+    return keyPairNotFoundError(req, res);
+  }
+
   const auditTrailInsertObject = constructAuditTrailObject(
     user!,
     AuditTrailEvents.ManageKeyPair,
     {
       action: AuditAction.Update,
       siteId: participant.siteId,
+      subscriptionId,
       name,
       disabled,
     },
@@ -100,6 +114,10 @@ export const handleDeleteKeyPair = async (req: UserParticipantRequest, res: Resp
     return siteIdNotSetError(req, res);
   }
 
+  if (!(await isKeyPairOfSite(participant.siteId, subscriptionId, traceId))) {
+    return keyPairNotFoundError(req, res);
+  }
+
   const disabledDate = new Date().toISOString();
   const disabledKeyPairName = `${name}-disabled-${disabledDate}`;
   const disabled = true;
@@ -110,6 +128,7 @@ export const handleDeleteKeyPair = async (req: UserParticipantRequest, res: Resp
     {
       action: AuditAction.Delete,
       siteId: participant.siteId,
+      subscriptionId,
       name,
       disabled,
     },
