@@ -74,6 +74,9 @@ export class User extends BaseModel {
       ) as Objection.QueryBuilder<User, TResult & { participants: Participant[] }>;
       return myQuery;
     },
+    contactFields<TResult>(query: Objection.QueryBuilder<User, TResult>) {
+      return query.select('users.id', 'users.firstName', 'users.lastName', 'users.email');
+    },
   };
 }
 

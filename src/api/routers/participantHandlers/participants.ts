@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { z } from 'zod';
 
 import { Participant } from '../../entities/Participant';
+import { User } from '../../entities/User';
 import {
   getAllParticipants,
   getParticipantVisibility,
@@ -55,12 +56,25 @@ export const handleCompleteRecommendations = async (req: ParticipantRequest, res
   return res.status(200).json(updatedParticipant);
 };
 
+const isUserInParticipant = async (userId: number, participantId: number) =>
+  !!(await User.query()
+    .findById(userId)
+    .where('deleted', 0)
+    .where('locked', 0)
+    .whereExists(
+      User.relatedQuery('userToParticipantRoles').where('participantId', participantId)
+    ));
+
 export const handleUpdatePrimaryContact = async (req: UserParticipantRequest, res: Response) => {
   const { participant } = req;
   const { userId } = z.object({ userId: z.number() }).parse(req.body);
 
   if (!participant) {
     return res.status(404).send('Participant not found');
+  }
+
+  if (!(await isUserInParticipant(userId, participant.id))) {
+    return res.status(400).send([{ message: 'Primary contact must be a team member.' }]);
   }
 
   await updatePrimaryContact(participant.id, userId, req);
