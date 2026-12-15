@@ -19,7 +19,7 @@ export const verifyAndEnrichParticipant = async (
 
   const participant = await Participant.query()
     .findById(participantId)
-    .withGraphFetched('[types, primaryContact]');
+    .withGraphFetched('[types, primaryContact(contactFields)]');
 
   if (!participant || !(await canUserAccessParticipant(req, participantId, traceId))) {
     return res.status(403).json({
