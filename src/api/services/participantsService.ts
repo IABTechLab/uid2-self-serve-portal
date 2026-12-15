@@ -86,7 +86,7 @@ export const getAttachedSiteIDs = async (): Promise<SiteIdType[]> => {
 export const getAllParticipants = async (): Promise<Participant[]> => {
   return Participant.query()
     .whereNotNull('dateApproved')
-    .withGraphFetched('[apiRoles, approver, types, users, primaryContact]');
+    .withGraphFetched('[apiRoles, approver, types, users, primaryContact(contactFields)]');
 };
 
 export const getUserParticipants = async (
