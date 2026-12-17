@@ -56,7 +56,7 @@ const handleSelfResendInvitation = async (req: KeycloakRequest, res: Response) =
   const parsed = KeycloakRequestSchema.safeParse(req.body);
   if (!parsed.success) return res.sendStatus(400);
   const { email } = parsed.data;
-  const { infoLogger } = getLoggers();
+  const { infoLogger, errorLogger } = getLoggers();
   const traceId = getTraceId(req);
   const kcAdminClient = await getKcAdminClient();
   const user = await queryKeycloakUsersByEmail(kcAdminClient, email);
@@ -68,8 +68,13 @@ const handleSelfResendInvitation = async (req: KeycloakRequest, res: Response) =
   }
 
   infoLogger.info(`Resending invitation email for ${email}, keycloak ID ${user[0].id}`, traceId);
-  await sendInviteEmailToNewUser(kcAdminClient, user[0]);
-  return res.sendStatus(200);
+  // Respond before sending, so a send failure or delay does not show that the account exists.
+  res.sendStatus(200);
+  try {
+    await sendInviteEmailToNewUser(kcAdminClient, user[0]);
+  } catch (err) {
+    errorLogger.error(`Failed to send invitation email for ${email}: ${String(err)}`, traceId);
+  }
 };
 
 const handleResetPassword = async (req: KeycloakRequest, res: Response) => {

@@ -42,6 +42,18 @@ describe('#handleSelfResendInvitation', () => {
     expect(sendStatus).toHaveBeenCalledWith(200);
   });
 
+  test('responds 200 before sending, and still 200 when the send fails', async () => {
+    find.mockResolvedValueOnce([pendingUser]);
+    executeActionsEmail.mockRejectedValueOnce(new Error('SMTP unavailable'));
+
+    const sendStatus = await resendInvitation('user@example.com');
+
+    expect(sendStatus).toHaveBeenCalledWith(200);
+    expect(sendStatus.mock.invocationCallOrder[0]).toBeLessThan(
+      executeActionsEmail.mock.invocationCallOrder[0]
+    );
+  });
+
   test.each([
     ['no user matches', []],
     ['several users match', [pendingUser, { ...pendingUser, id: 'user-2' }]],
