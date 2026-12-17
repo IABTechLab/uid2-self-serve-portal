@@ -3,7 +3,8 @@ import { Response } from 'express';
 
 import { KeycloakRequest } from '../services/usersService';
 
-const find = jest.fn<(query: object) => Promise<{ id: string }[]>>();
+type TestUser = { id: string; email: string; enabled: boolean; emailVerified: boolean };
+const find = jest.fn<(query: object) => Promise<TestUser[]>>();
 const executeActionsEmail = jest.fn(() => Promise.resolve());
 
 jest.unstable_mockModule('../keycloakAdminClient', () => ({
@@ -11,6 +12,13 @@ jest.unstable_mockModule('../keycloakAdminClient', () => ({
 }));
 
 const { handleSelfResendInvitation } = await import('./usersRouter');
+
+const pendingUser: TestUser = {
+  id: 'user-1',
+  email: 'user@example.com',
+  enabled: true,
+  emailVerified: false,
+};
 
 const resendInvitation = async (email: string) => {
   const sendStatus = jest.fn();
@@ -24,8 +32,8 @@ const resendInvitation = async (email: string) => {
 describe('#handleSelfResendInvitation', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  test('sends the invitation when exactly one user matches the exact email', async () => {
-    find.mockResolvedValueOnce([{ id: 'user-1' }]);
+  test('sends the invitation to a user with a pending invitation', async () => {
+    find.mockResolvedValueOnce([pendingUser]);
 
     const sendStatus = await resendInvitation('user@example.com');
 
@@ -35,9 +43,12 @@ describe('#handleSelfResendInvitation', () => {
   });
 
   test.each([
-    ['no user', []],
-    ['several users', [{ id: 'user-1' }, { id: 'user-2' }]],
-  ])('gives the same response and sends no email when %s matches', async (_, users) => {
+    ['no user matches', []],
+    ['several users match', [pendingUser, { ...pendingUser, id: 'user-2' }]],
+    ['the user is active', [{ ...pendingUser, emailVerified: true }]],
+    ['the user is disabled', [{ ...pendingUser, enabled: false }]],
+    ['the user is internal', [{ ...pendingUser, email: 'user@thetradedesk.com' }]],
+  ])('gives the same response and sends no email when %s', async (_, users) => {
     find.mockResolvedValueOnce(users);
 
     const sendStatus = await resendInvitation('user@example.com');
