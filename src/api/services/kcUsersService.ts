@@ -13,7 +13,7 @@ export const queryKeycloakUsersByEmail = async (
 ) => {
   return kcAdminClient.users.find({
     email,
-    extract: true,
+    exact: true,
   });
 };
 

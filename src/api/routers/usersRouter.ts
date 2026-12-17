@@ -1,6 +1,6 @@
 import express, { Response } from 'express';
 
-import { getLoggers, getTraceId, TraceId } from '../helpers/loggingHelpers';
+import { getLoggers, getTraceId } from '../helpers/loggingHelpers';
 import { getKcAdminClient } from '../keycloakAdminClient';
 import { isSuperUserCheck } from '../middleware/userRoleMiddleware';
 import { enrichCurrentUser } from '../middleware/usersMiddleware';
@@ -46,31 +46,20 @@ const handleAcceptTerms = async (req: UserRequest, res: Response) => {
   return res.sendStatus(200);
 };
 
-const checkKeycloakQueryResult = (
-  resultLength: number,
-  email: string,
-  traceId: TraceId,
-  res: Response,
-  errorLogger: ReturnType<typeof getLoggers>['errorLogger']
-) => {
-  if (resultLength !== 1) {
-    const message =
-      resultLength < 1
-        ? `No results received when loading user entry for ${email}`
-        : `Multiple results received when loading user entry for ${email}`;
-    errorLogger.error(message, traceId);
-    return res.sendStatus(500);
-  }
-};
-
 const handleSelfResendInvitation = async (req: KeycloakRequest, res: Response) => {
-  const { email } = KeycloakRequestSchema.parse(req.body);
-  const { infoLogger, errorLogger } = getLoggers();
+  const parsed = KeycloakRequestSchema.safeParse(req.body);
+  if (!parsed.success) return res.sendStatus(400);
+  const { email } = parsed.data;
+  const { infoLogger } = getLoggers();
   const traceId = getTraceId(req);
   const kcAdminClient = await getKcAdminClient();
   const user = await queryKeycloakUsersByEmail(kcAdminClient, email);
 
-  checkKeycloakQueryResult(user?.length ?? 0, email, traceId, res, errorLogger);
+  if (user.length !== 1) {
+    infoLogger.info(`No invitation sent: ${user.length} users match ${email}`, traceId);
+    // Same response as a match, so callers cannot tell which emails have accounts.
+    return res.sendStatus(200);
+  }
 
   infoLogger.info(`Resending invitation email for ${email}, keycloak ID ${user[0].id}`, traceId);
   await sendInviteEmailToNewUser(kcAdminClient, user[0]);
@@ -78,13 +67,18 @@ const handleSelfResendInvitation = async (req: KeycloakRequest, res: Response) =
 };
 
 const handleResetPassword = async (req: KeycloakRequest, res: Response) => {
-  const { email } = KeycloakRequestSchema.parse(req.body);
-  const { infoLogger, errorLogger } = getLoggers();
+  const parsed = KeycloakRequestSchema.safeParse(req.body);
+  if (!parsed.success) return res.sendStatus(400);
+  const { email } = parsed.data;
+  const { infoLogger } = getLoggers();
   const traceId = getTraceId(req);
   const kcAdminClient = await getKcAdminClient();
   const user = await queryKeycloakUsersByEmail(kcAdminClient, email);
 
-  checkKeycloakQueryResult(user?.length ?? 0, email, traceId, res, errorLogger);
+  if (user.length !== 1) {
+    infoLogger.info(`Expected one user for ${email}, found ${user.length}`, traceId);
+    return res.sendStatus(404);
+  }
 
   infoLogger.info(`Setting password update for ${email}, keycloak ID ${user[0].id}`, traceId);
   await resetUserPassword(kcAdminClient, user[0]);
@@ -104,4 +98,4 @@ const createUsersRouter = () => {
   return usersRouter;
 };
 
-export { createUsersRouter };
+export { createUsersRouter, handleSelfResendInvitation };
