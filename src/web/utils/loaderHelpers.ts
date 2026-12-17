@@ -9,22 +9,17 @@ import { parseParticipantId } from './urlHelpers';
 
 type LoaderResult = Record<string, unknown>;
 
-type ParticipantLoaderFunction<TResult extends LoaderResult> = (
-  participantId: number,
-  args: LoaderFunctionArgs
-) => TResult;
-
 /**
  * Wraps a route loader so every promise it returns has a rejection handler. Loaders run before
  * their screen renders (e.g. before the auth token is set), so a request can fail before <Await>
  * subscribes; without a handler that is reported as an unhandled rejection. <Await> still
  * receives the rejection.
  */
-export function makeLoader<TArgs extends unknown[], TResult extends LoaderResult>(
-  loaderFn: (...args: TArgs) => TResult
+export function makeLoader<TResult extends LoaderResult>(
+  loaderFn: (args: LoaderFunctionArgs) => TResult
 ) {
-  return (...args: TArgs): TResult => {
-    const result = loaderFn(...args);
+  return (args: LoaderFunctionArgs): TResult => {
+    const result = loaderFn(args);
     Object.values(result).forEach((value) => {
       if (value instanceof Promise) value.catch(() => {});
     });
@@ -36,46 +31,42 @@ export function makeLoader<TArgs extends unknown[], TResult extends LoaderResult
  * Makes a loader that is enriched with the participantId from the URL
  */
 export function makeParticipantLoader<TResult extends LoaderResult>(
-  loaderFn: ParticipantLoaderFunction<TResult>
+  loaderFn: (participantId: number, args: LoaderFunctionArgs) => TResult
 ) {
-  return makeLoader((args: LoaderFunctionArgs) => {
-    const participantId = parseParticipantId(args.params.participantId);
-    return loaderFn(participantId!, args);
-  });
+  return makeLoader((args) => loaderFn(parseParticipantId(args.params.participantId)!, args));
 }
 
-type AnyFunction = (...args: never[]) => unknown;
-
-/** The value a loader resolves to, i.e. what useLoaderData() returns for it at runtime. */
-type LoaderData<TLoader extends AnyFunction> = Awaited<ReturnType<TLoader>>;
+/** Loader data at runtime: a promise field may already hold its value (see below). */
+type LoaderData<TResult extends LoaderResult> = {
+  [K in keyof TResult]: TResult[K] extends Promise<infer T> ? T | Promise<T> : TResult[K];
+};
 
 /**
- * Returns the nearest route loader's data typed as that loader's return value.
+ * Returns the nearest route loader's data typed from that loader's return value.
  * react-router's `useLoaderData<typeof loader>()` types the data as if it were serialized,
  * which breaks model types, but a data router passes loader data through unserialized.
- * After a revalidation (see waitForDataOnRevalidation) a promise may already be replaced by its
- * value; <Await> accepts either.
+ * Each promise field is typed `T | Promise<T>`: pass it to <Await>, which accepts either.
  */
-export function useTypedLoaderData<TLoader extends AnyFunction>() {
-  return useLoaderData() as LoaderData<TLoader>;
+export function useTypedLoaderData<TLoader extends (args: LoaderFunctionArgs) => LoaderResult>() {
+  return useLoaderData() as LoaderData<ReturnType<TLoader>>;
 }
 
-/** Replaces each fulfilled promise in a loader result with its value. Rejected ones are kept. */
+const isPlainObject = (value: unknown): value is LoaderResult =>
+  typeof value === 'object' && value !== null && Object.getPrototypeOf(value) === Object.prototype;
+
+/**
+ * Replaces each fulfilled promise in a loader's plain-object result with its value; rejected
+ * promises are kept. Any other result (e.g. a redirect Response or an array) is returned as is.
+ */
 async function settleLoaderResult(result: DataStrategyResult): Promise<DataStrategyResult> {
-  if (result.type !== 'data' || typeof result.result !== 'object' || result.result === null) {
-    return result;
-  }
-  const entries = await Promise.all(
-    Object.entries(result.result).map(async ([key, value]) => {
-      if (!(value instanceof Promise)) return [key, value] as const;
-      try {
-        return [key, await value] as const;
-      } catch {
-        return [key, value] as const;
-      }
-    })
-  );
-  return { ...result, result: Object.fromEntries(entries) };
+  if (result.type !== 'data' || !isPlainObject(result.result)) return result;
+  const entries = Object.entries(result.result);
+  const settled = await Promise.allSettled(entries.map(([, value]) => value));
+  const data = entries.map(([key, value], i) => {
+    const outcome = settled[i];
+    return [key, outcome.status === 'fulfilled' ? outcome.value : value];
+  });
+  return { ...result, result: Object.fromEntries(data) };
 }
 
 /**
