@@ -1,6 +1,5 @@
 import { Suspense, useContext, useState } from 'react';
-import { NavLink, useRevalidator } from 'react-router-dom';
-import { defer, useLoaderData } from 'react-router-typesafe';
+import { Await, NavLink, useRevalidator } from 'react-router-dom';
 
 import KeyCreationDialog from '../components/ApiKeyManagement/KeyCreationDialog';
 import { OnApiKeyDisable } from '../components/ApiKeyManagement/KeyDisableDialog';
@@ -22,21 +21,20 @@ import {
   GetParticipantApiRoles,
 } from '../services/participant';
 import { handleErrorToast } from '../utils/apiError';
-import { AwaitTypesafe, resolveAll } from '../utils/AwaitTypesafe';
-import { makeParticipantLoader } from '../utils/loaderHelpers';
+import { makeParticipantLoader, useTypedLoaderData } from '../utils/loaderHelpers';
+import { resolveAll } from '../utils/resolveAll';
 import { RouteErrorBoundary } from '../utils/RouteErrorBoundary';
 import { PortalRoute } from './routeUtils';
 
 const loader = makeParticipantLoader((participantId) => {
-  return defer({
-    apiKeys: GetParticipantApiKeys(participantId),
-    apiRoles: GetParticipantApiRoles(participantId),
-  });
+  const apiKeys = GetParticipantApiKeys(participantId);
+  const apiRoles = GetParticipantApiRoles(participantId);
+  return { apiKeysAndRoles: resolveAll({ apiKeys, apiRoles }) };
 });
 
 function ApiKeyManagement() {
   const [showKeyCreationDialog, setShowKeyCreationDialog] = useState<boolean>(false);
-  const data = useLoaderData<typeof loader>();
+  const data = useTypedLoaderData<typeof loader>();
   const { participant } = useContext(ParticipantContext);
 
   const reloader = useRevalidator();
@@ -44,7 +42,7 @@ function ApiKeyManagement() {
   const onKeyCreation = async (form: CreateApiKeyFormDTO) => {
     try {
       const keySecret = await CreateApiKey(form, participant!.id);
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
       return keySecret;
     } catch (e) {
       handleErrorToast(e);
@@ -64,7 +62,7 @@ function ApiKeyManagement() {
   const onKeyDisable: OnApiKeyDisable = async (apiKey) => {
     try {
       await DisableApiKey(apiKey, participant!.id);
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
       SuccessToast('Your key has been deleted.');
     } catch (e) {
       handleErrorToast(e);
@@ -103,7 +101,7 @@ function ApiKeyManagement() {
       </div>
       <ScreenContentContainer>
         <Suspense fallback={<Loading />}>
-          <AwaitTypesafe resolve={resolveAll({ apiKeys: data.apiKeys, apiRoles: data.apiRoles })}>
+          <Await resolve={data.apiKeysAndRoles}>
             {(loadedData) => (
               <>
                 <KeyTable
@@ -132,7 +130,7 @@ function ApiKeyManagement() {
                 )}
               </>
             )}
-          </AwaitTypesafe>
+          </Await>
         </Suspense>
       </ScreenContentContainer>
     </>

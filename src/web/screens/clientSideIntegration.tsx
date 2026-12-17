@@ -1,6 +1,5 @@
 import { Suspense, useContext } from 'react';
-import { NavLink, useRevalidator } from 'react-router-dom';
-import { defer, useLoaderData } from 'react-router-typesafe';
+import { Await, NavLink, useRevalidator } from 'react-router-dom';
 
 import { ClientSideCompletion } from '../components/ClientSideCompletion/ClientSideCompletion';
 import {
@@ -25,8 +24,8 @@ import {
   UpdateKeyPairFormProps,
 } from '../services/keyPairService';
 import { handleErrorToast } from '../utils/apiError';
-import { AwaitTypesafe, resolveAll } from '../utils/AwaitTypesafe';
-import { makeParticipantLoader } from '../utils/loaderHelpers';
+import { makeParticipantLoader, useTypedLoaderData } from '../utils/loaderHelpers';
+import { resolveAll } from '../utils/resolveAll';
 import { RouteErrorBoundary } from '../utils/RouteErrorBoundary';
 import { separateStringsList, sortStringsAlphabetically } from '../utils/textHelpers';
 import { PortalRoute } from './routeUtils';
@@ -50,11 +49,11 @@ const loader = makeParticipantLoader((participantId) => {
   const keyPairs = getKeyPairs(participantId);
   const domainNames = getDomainNames(participantId);
   const appIds = getAppIds(participantId);
-  return defer({ keyPairs, domainNames, appIds });
+  return { cstgData: resolveAll({ keyPairs, domainNames, appIds }) };
 });
 
 function ClientSideIntegration() {
-  const data = useLoaderData<typeof loader>();
+  const data = useTypedLoaderData<typeof loader>();
   const { participant } = useContext(ParticipantContext);
   const reloader = useRevalidator();
 
@@ -63,7 +62,7 @@ function ClientSideIntegration() {
     try {
       const response = await AddKeyPair({ name }, participant!.id);
       if (response.status === 201) {
-        reloader.revalidate();
+        reloader.revalidate().catch(() => {});
         SuccessToast('Key pair added.');
       }
     } catch (e: unknown) {
@@ -75,7 +74,7 @@ function ClientSideIntegration() {
     const { name, subscriptionId, disabled = false } = formData;
     try {
       await UpdateKeyPair({ name, subscriptionId, disabled }, participant!.id!);
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
       SuccessToast('Key pair updated.');
     } catch (e: unknown) {
       handleErrorToast(e);
@@ -85,7 +84,7 @@ function ClientSideIntegration() {
   const handleDisableKeyPair = async (keyPair: KeyPairModel) => {
     try {
       await DisableKeyPair(keyPair, participant!.id);
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
       SuccessToast('Key pair deleted.');
     } catch (e) {
       handleErrorToast(e);
@@ -103,7 +102,7 @@ function ClientSideIntegration() {
         const invalidDomains = separateStringsList(domains[0]);
         domains = invalidDomains;
       } else {
-        reloader.revalidate();
+        reloader.revalidate().catch(() => {});
         SuccessToast(`Root-level domains saved.`);
       }
       const updatedDomainNamesResponse: UpdateCstgValuesResponse = {
@@ -118,7 +117,7 @@ function ClientSideIntegration() {
   const handleUpdateAppIds = async (updatedAppIds: string[]) => {
     try {
       const appIds = await UpdateAppIds(updatedAppIds, participant!.id);
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
       SuccessToast(`Mobile app IDs saved.`);
 
       const updatedAppIdsResponse: UpdateCstgValuesResponse = {
@@ -175,13 +174,7 @@ function ClientSideIntegration() {
 
       <ScreenContentContainer>
         <Suspense fallback={<Loading message='Loading client side integration data...' />}>
-          <AwaitTypesafe
-            resolve={resolveAll({
-              keyPairs: data.keyPairs,
-              domainNames: data.domainNames,
-              appIds: data.appIds,
-            })}
-          >
+          <Await resolve={data.cstgData}>
             {(loadedData) => (
               <>
                 <ClientSideCompletion
@@ -211,7 +204,7 @@ function ClientSideIntegration() {
                 />
               </>
             )}
-          </AwaitTypesafe>
+          </Await>
         </Suspense>
       </ScreenContentContainer>
     </>

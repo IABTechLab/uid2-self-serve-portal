@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import ReactDOM from 'react-dom/client';
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouteObject, RouterProvider } from 'react-router-dom';
 
 import { App } from './web/App';
 import { setAuthToken } from './web/axios';
@@ -12,6 +12,7 @@ import { configureLogging } from './web/logging';
 import { reportWebVitals } from './web/reportWebVitals';
 import { Routes } from './web/screens/routes';
 import { revalidateIfLoaderError } from './web/utils/erroredRouteHelper';
+import { waitForDataOnRevalidation } from './web/utils/loaderHelpers';
 import { PortalErrorBoundary } from './web/utils/PortalErrorBoundary';
 
 import './web/index.scss';
@@ -19,7 +20,7 @@ import './web/index.scss';
 configureLogging();
 // Telemetry is best-effort; the portal must load even if Faro fails to start.
 initializeFaro().catch(() => {});
-const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     // Re-direct legacy routes
     path: '/dashboard/*',
@@ -35,7 +36,8 @@ const router = createBrowserRouter([
     ),
     children: Routes,
   },
-]);
+];
+const router = createBrowserRouter(routes, { dataStrategy: waitForDataOnRevalidation });
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 
 function Root() {
@@ -54,7 +56,10 @@ function Root() {
       }}
       onTokens={onUpdateToken}
     >
-      <RouterProvider router={router} />
+      {/* Router updates render immediately, not as transitions: a transition would keep the
+          previous participant's screen on display while a newly selected participant's data
+          loads, and would hang on any <Await> promise created during render. */}
+      <RouterProvider router={router} useTransitions={false} />
     </KeycloakProvider>
   );
 }
