@@ -28,7 +28,7 @@ export const UpdateUserRoleIdSchema = z.object({
   userRoleId: z.nativeEnum(UserRoleId),
 });
 
-export const KeycloakRequestSchema = z.object({ email: z.string() });
+export const KeycloakRequestSchema = z.object({ email: z.string().min(1).max(255) });
 
 export const getCurrentUser = async (req: UserRequest) => {
   const user = req.user!;
