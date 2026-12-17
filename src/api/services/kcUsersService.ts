@@ -1,6 +1,7 @@
 import KeycloakAdminClient from '@keycloak/keycloak-admin-client';
 import { RequiredActionAlias } from '@keycloak/keycloak-admin-client/lib/defs/requiredActionProviderRepresentation.js';
 import UserRepresentation from '@keycloak/keycloak-admin-client/lib/defs/userRepresentation';
+import type { UserQuery } from '@keycloak/keycloak-admin-client/lib/resources/users';
 
 import { SSP_KK_API_CLIENT_ID, SSP_KK_SSL_RESOURCE, SSP_WEB_BASE_URL } from '../envars.ts';
 import { developerElevatedRole, developerRole, uid2SupportRole } from '../helpers/apiHelper.ts';
@@ -11,10 +12,11 @@ export const queryKeycloakUsersByEmail = async (
   kcAdminClient: KeycloakAdminClient,
   email: string
 ) => {
+  // Pick drops UserQuery's index signature, so a misspelt key fails tsc.
   return kcAdminClient.users.find({
     email,
     exact: true,
-  });
+  } satisfies Pick<UserQuery, 'email' | 'exact'>);
 };
 
 export const getElevatedRole = async (
