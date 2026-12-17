@@ -22,7 +22,7 @@ export function revalidateIfLoaderError(router: ReturnType<typeof createBrowserR
         if (hasRevalidated) return;
         log.info('Revalidating due to new token and errored route');
         hasRevalidated = true;
-        router.revalidate();
+        router.revalidate().catch(() => {});
       });
     });
   });

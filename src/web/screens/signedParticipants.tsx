@@ -1,21 +1,21 @@
 import { Suspense } from 'react';
-import { defer, makeLoader, useLoaderData } from 'react-router-typesafe';
+import { Await } from 'react-router-dom';
 
 import { Loading } from '../components/Core/Loading/Loading';
 import { ScreenContentContainer } from '../components/Core/ScreenContentContainer/ScreenContentContainer';
 import { SignedParticipantsTable } from '../components/SignedParticipants/SignedParticipantsTable';
 import { GetSignedParticipants } from '../services/participant';
-import { AwaitTypesafe } from '../utils/AwaitTypesafe';
+import { makeLoader, useTypedLoaderData } from '../utils/loaderHelpers';
 import { RouteErrorBoundary } from '../utils/RouteErrorBoundary';
 import { PortalRoute } from './routeUtils';
 
 const loader = makeLoader(() => {
   const signedParticipants = GetSignedParticipants();
-  return defer({ signedParticipants });
+  return { signedParticipants };
 });
 
 export function SignedParticipants() {
-  const data = useLoaderData<typeof loader>();
+  const data = useTypedLoaderData<typeof loader>();
 
   return (
     <>
@@ -25,11 +25,11 @@ export function SignedParticipants() {
       </p>
       <ScreenContentContainer>
         <Suspense fallback={<Loading />}>
-          <AwaitTypesafe resolve={data.signedParticipants}>
+          <Await resolve={data.signedParticipants}>
             {(signedParticipants) => (
               <SignedParticipantsTable signedParticipants={signedParticipants} />
             )}
-          </AwaitTypesafe>
+          </Await>
         </Suspense>
       </ScreenContentContainer>
     </>

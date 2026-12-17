@@ -25,7 +25,7 @@ export function NoParticipantAccessView({ user }: NoParticipantAccessViewProps) 
     }
     if (participantId) {
       const newPath = getPathWithParticipant(location.pathname, participantId);
-      navigate(newPath);
+      Promise.resolve(navigate(newPath)).catch(() => {});
     }
   };
 

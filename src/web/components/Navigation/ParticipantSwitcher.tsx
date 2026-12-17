@@ -32,7 +32,7 @@ export function ParticipantSwitcher({
 
   const handleOnSelectedChange = (selectedParticipantId: SelectOption<number>) => {
     const newPath = getPathWithParticipant(location.pathname, selectedParticipantId.id);
-    navigate(newPath);
+    Promise.resolve(navigate(newPath)).catch(() => {});
   };
 
   const showDropdown = (LoggedInUser?.user?.participants?.length ?? 0) > 1;

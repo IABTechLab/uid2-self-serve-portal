@@ -1,7 +1,6 @@
 import { AxiosError } from 'axios';
 import { ReactNode, Suspense, useContext } from 'react';
-import { useRevalidator } from 'react-router-dom';
-import { defer, useLoaderData } from 'react-router-typesafe';
+import { Await, useRevalidator } from 'react-router-dom';
 
 import { ClientType, SharingListResponse } from '../../api/services/adminServiceHelpers';
 import { Banner } from '../components/Core/Banner/Banner';
@@ -21,8 +20,7 @@ import {
   UpdateSharingTypes,
 } from '../services/participant';
 import { handleErrorToast } from '../utils/apiError';
-import { AwaitTypesafe } from '../utils/AwaitTypesafe';
-import { makeParticipantLoader } from '../utils/loaderHelpers';
+import { makeParticipantLoader, useTypedLoaderData } from '../utils/loaderHelpers';
 import { RouteErrorBoundary } from '../utils/RouteErrorBoundary';
 import { PortalRoute } from './routeUtils';
 
@@ -51,9 +49,9 @@ async function loadSharingList(participantId: number): Promise<SharingListLoader
   }
 }
 
-const loader = makeParticipantLoader((participantId) =>
-  defer({ sharingList: loadSharingList(participantId) })
-);
+const loader = makeParticipantLoader((participantId) => ({
+  sharingList: loadSharingList(participantId),
+}));
 
 function SharingPermissionPageContainer({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -65,7 +63,7 @@ function SharingPermissionPageContainer({ children }: Readonly<{ children: React
 }
 
 function SharingPermissions() {
-  const data = useLoaderData<typeof loader>();
+  const data = useTypedLoaderData<typeof loader>();
   const reloader = useRevalidator();
   const { participant, setParticipant } = useContext(ParticipantContext);
 
@@ -83,7 +81,7 @@ function SharingPermissions() {
         const updatedParticipant = await CompleteRecommendations(participant!.id);
         setParticipant(updatedParticipant);
       }
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
     } catch (e) {
       handleErrorToast(e);
     }
@@ -97,7 +95,7 @@ function SharingPermissions() {
           selectedSiteIds.length === 1 ? '1 participant' : `${selectedSiteIds.length} participants`
         } added to your sharing permissions.`
       );
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
     } catch (e) {
       handleErrorToast(e);
     }
@@ -111,7 +109,7 @@ function SharingPermissions() {
           siteIdsToDelete.length > 1 ? 'permissions' : 'permission'
         } deleted.`
       );
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
     } catch (e) {
       handleErrorToast(e);
     }
@@ -125,7 +123,7 @@ function SharingPermissions() {
   return (
     <SharingPermissionPageContainer>
       <Suspense fallback={<Loading />}>
-        <AwaitTypesafe resolve={data.sharingList}>
+        <Await resolve={data.sharingList}>
           {(sharingList) => (
             <>
               {!sharingList.hasKeyset && (
@@ -192,7 +190,7 @@ function SharingPermissions() {
               )}
             </>
           )}
-        </AwaitTypesafe>
+        </Await>
       </Suspense>
     </SharingPermissionPageContainer>
   );

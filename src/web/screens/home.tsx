@@ -1,7 +1,7 @@
 import { AxiosError } from 'axios';
 import log from 'loglevel';
 import { Suspense, useContext } from 'react';
-import { defer, useLoaderData } from 'react-router-typesafe';
+import { Await } from 'react-router-dom';
 
 import { ClientType } from '../../api/services/adminServiceHelpers';
 import { shouldRotateApiKey } from '../components/ApiKeyManagement/KeyHelper';
@@ -14,8 +14,7 @@ import SharingPermissionCard from '../components/Home/SharingPermissionCard';
 import { CurrentUserContext } from '../contexts/CurrentUserProvider';
 import { GetEmailContacts, GetParticipantApiKeys, GetSharingList } from '../services/participant';
 import { getAllSites } from '../services/site';
-import { AwaitTypesafe } from '../utils/AwaitTypesafe';
-import { makeParticipantLoader } from '../utils/loaderHelpers';
+import { makeParticipantLoader, useTypedLoaderData } from '../utils/loaderHelpers';
 import { RouteErrorBoundary } from '../utils/RouteErrorBoundary';
 import { PortalRoute } from './routeUtils';
 
@@ -70,23 +69,21 @@ async function getApiKeysToRotate(participantId: number) {
   return apiKeys.filter((apiKey) => shouldRotateApiKey(apiKey) === true);
 }
 
-const loader = makeParticipantLoader((participantId) =>
-  defer({
-    counts: getSharingCounts(participantId),
-    hasEmailContacts: getEmailContacts(participantId),
-    apiKeysToRotate: getApiKeysToRotate(participantId),
-  })
-);
+const loader = makeParticipantLoader((participantId) => ({
+  counts: getSharingCounts(participantId),
+  hasEmailContacts: getEmailContacts(participantId),
+  apiKeysToRotate: getApiKeysToRotate(participantId),
+}));
 
 function Home() {
   const { LoggedInUser } = useContext(CurrentUserContext);
-  const data = useLoaderData<typeof loader>();
+  const data = useTypedLoaderData<typeof loader>();
 
   return (
     <>
       <h1>Hello, {LoggedInUser?.profile.firstName}</h1>
       <Suspense fallback={<Loading />}>
-        <AwaitTypesafe resolve={data.hasEmailContacts} errorElement={<AsyncErrorView />}>
+        <Await resolve={data.hasEmailContacts} errorElement={<AsyncErrorView />}>
           {(hasEmailContacts) => (
             <div>
               {!hasEmailContacts && (
@@ -98,12 +95,12 @@ function Home() {
               )}
             </div>
           )}
-        </AwaitTypesafe>
+        </Await>
       </Suspense>
       <div className='dashboard-cards-container'>
         <div>
           <Suspense fallback={<Loading />}>
-            <AwaitTypesafe resolve={data.apiKeysToRotate} errorElement={<AsyncErrorView />}>
+            <Await resolve={data.apiKeysToRotate} errorElement={<AsyncErrorView />}>
               {(apiKeysToRotate) =>
                 apiKeysToRotate.length > 0 && (
                   <div className='dashboard-card'>
@@ -111,12 +108,12 @@ function Home() {
                   </div>
                 )
               }
-            </AwaitTypesafe>
+            </Await>
           </Suspense>
 
           <div className='dashboard-card'>
             <Suspense fallback={<Loading />}>
-              <AwaitTypesafe resolve={data.counts} errorElement={<AsyncErrorView />}>
+              <Await resolve={data.counts} errorElement={<AsyncErrorView />}>
                 {(counts) => (
                   <SharingPermissionCard
                     sharingPermissionsCount={counts.sharingPermissionsCount}
@@ -124,7 +121,7 @@ function Home() {
                     hasKeyset={counts.hasKeyset}
                   />
                 )}
-              </AwaitTypesafe>
+              </Await>
             </Suspense>
           </div>
         </div>

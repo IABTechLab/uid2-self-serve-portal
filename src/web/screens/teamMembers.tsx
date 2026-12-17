@@ -1,6 +1,5 @@
 import { Suspense, useContext } from 'react';
-import { useRevalidator } from 'react-router-dom';
-import { defer, useLoaderData } from 'react-router-typesafe';
+import { Await, useRevalidator } from 'react-router-dom';
 
 import { Loading } from '../components/Core/Loading/Loading';
 import { SuccessToast } from '../components/Core/Popups/Toast';
@@ -18,19 +17,18 @@ import {
   UpdateUser,
 } from '../services/userAccount';
 import { handleErrorToast } from '../utils/apiError';
-import { AwaitTypesafe } from '../utils/AwaitTypesafe';
-import { makeParticipantLoader } from '../utils/loaderHelpers';
+import { makeParticipantLoader, useTypedLoaderData } from '../utils/loaderHelpers';
 import { RouteErrorBoundary } from '../utils/RouteErrorBoundary';
 import { PortalRoute } from './routeUtils';
 
 const loader = makeParticipantLoader((participantId) => {
   const users = GetAllUsersOfParticipant(participantId);
-  return defer({ users });
+  return { users };
 });
 
 function TeamMembers() {
   const { LoggedInUser, loadUser } = useContext(CurrentUserContext);
-  const data = useLoaderData<typeof loader>();
+  const data = useTypedLoaderData<typeof loader>();
   const { participant, loadParticipant } = useContext(ParticipantContext);
   const reloader = useRevalidator();
 
@@ -46,7 +44,7 @@ function TeamMembers() {
         SuccessToast('Team member added.');
       }
 
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
     } catch (e: unknown) {
       handleErrorToast(e);
     }
@@ -58,7 +56,7 @@ function TeamMembers() {
       if (response.status === 200) {
         SuccessToast('Team member removed.');
       }
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
     } catch (e: unknown) {
       handleErrorToast(e);
     }
@@ -88,7 +86,7 @@ function TeamMembers() {
         }
       }
 
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
       if (LoggedInUser?.user?.id === userId) await loadUser();
     } catch (e: unknown) {
       handleErrorToast(e);
@@ -103,7 +101,7 @@ function TeamMembers() {
       </p>
       <ScreenContentContainer>
         <Suspense fallback={<Loading message='Loading team data...' />}>
-          <AwaitTypesafe resolve={data.users}>
+          <Await resolve={data.users}>
             {(users) => (
               <TeamMembersTable
                 teamMembers={users}
@@ -113,7 +111,7 @@ function TeamMembers() {
                 onUpdateTeamMember={handleUpdateTeamMember}
               />
             )}
-          </AwaitTypesafe>
+          </Await>
         </Suspense>
       </ScreenContentContainer>
     </>
