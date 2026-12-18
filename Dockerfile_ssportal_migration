@@ -1,14 +1,10 @@
-FROM node:20-alpine
+# node:24-alpine (Node 24.24.0, Alpine 3.25, bundled npm 11.21.3) — https://hub.docker.com/_/node
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 ENV NODE_ENV production
 WORKDIR /usr/src/app
 
 # Patch OS packages (e.g. libcrypto3/libssl3) to remediate HIGH/CRITICAL CVEs
 RUN apk update && apk upgrade --no-cache
-
-# Upgrade the bundled npm CLI: the version shipped in node:20-alpine bundles vulnerable
-# copies of tar/glob/minimatch/cross-spawn. Newer npm bundles patched versions.
-# (npm remains available at runtime for the `npm run knex:migrate:latest` entrypoint.)
-RUN npm install -g npm@11.18.0
 
 # Copy the relevant files for migration neeeds
 COPY *.js *.ts *json .npmrc ./

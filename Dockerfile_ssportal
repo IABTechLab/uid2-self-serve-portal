@@ -1,13 +1,10 @@
-FROM node:20-alpine
+# node:24-alpine (Node 24.24.0, Alpine 3.25, bundled npm 11.21.3) — https://hub.docker.com/_/node
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 ENV NODE_ENV production
 WORKDIR /usr/src/app
 
 ## Patch OS packages (e.g. libcrypto3/libssl3) to remediate HIGH/CRITICAL CVEs
 RUN apk update && apk upgrade --no-cache
-
-## Upgrade the bundled npm CLI: the version shipped in node:20-alpine bundles vulnerable
-## copies of tar/glob/minimatch/cross-spawn. Newer npm bundles patched versions.
-RUN npm install -g npm@11.18.0
 
 ## Install and configure nginx
 RUN apk add nginx
@@ -32,6 +29,13 @@ RUN npm run build
 # are needed at runtime. This removes the build-toolchain packages that carry
 # HIGH-severity CVEs (storybook, rollup, svgo, node-tar, etc.).
 RUN npm prune --omit=dev
+
+# Remove the base-image-bundled npm/corepack (as uid2-tcportal does): npm vendors a tar with
+# unfixed HIGH CVEs (fixed only in tar 8.0.0, which no npm release ships yet). npm is not used
+# after this point: the container starts the API with `node` directly (see CMD).
+RUN NPM_DIR="$(npm root -g)" \
+    && rm -rf "$NPM_DIR/npm" "$NPM_DIR/corepack" \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
 COPY api-dist/ api-dist/
 COPY src/api/*.json api-dist/api/
