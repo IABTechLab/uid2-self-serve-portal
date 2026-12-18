@@ -1,5 +1,7 @@
+import UserRepresentation from '@keycloak/keycloak-admin-client/lib/defs/userRepresentation';
 import express, { Response } from 'express';
 
+import { isUid2Internal } from '../helpers/internalEmailHelpers';
 import { getLoggers, getTraceId } from '../helpers/loggingHelpers';
 import { getKcAdminClient } from '../keycloakAdminClient';
 import { isSuperUserCheck } from '../middleware/userRoleMiddleware';
@@ -46,24 +48,33 @@ const handleAcceptTerms = async (req: UserRequest, res: Response) => {
   return res.sendStatus(200);
 };
 
+// The portal creates invited users with emailVerified false; Keycloak sets it when they accept.
+const hasPendingInvitation = (user: UserRepresentation) =>
+  user.enabled === true && user.emailVerified === false && !isUid2Internal(user.email ?? '');
+
 const handleSelfResendInvitation = async (req: KeycloakRequest, res: Response) => {
   const parsed = KeycloakRequestSchema.safeParse(req.body);
   if (!parsed.success) return res.sendStatus(400);
   const { email } = parsed.data;
-  const { infoLogger } = getLoggers();
+  const { infoLogger, errorLogger } = getLoggers();
   const traceId = getTraceId(req);
   const kcAdminClient = await getKcAdminClient();
   const user = await queryKeycloakUsersByEmail(kcAdminClient, email);
 
-  if (user.length !== 1) {
-    infoLogger.info(`No invitation sent: ${user.length} users match ${email}`, traceId);
+  if (user.length !== 1 || !hasPendingInvitation(user[0])) {
+    infoLogger.info(`No invitation sent: no pending invitation for ${email}`, traceId);
     // Same response as a match, so callers cannot tell which emails have accounts.
     return res.sendStatus(200);
   }
 
   infoLogger.info(`Resending invitation email for ${email}, keycloak ID ${user[0].id}`, traceId);
-  await sendInviteEmailToNewUser(kcAdminClient, user[0]);
-  return res.sendStatus(200);
+  // Respond before sending, so a send failure or delay does not show that the account exists.
+  res.sendStatus(200);
+  try {
+    await sendInviteEmailToNewUser(kcAdminClient, user[0]);
+  } catch (err) {
+    errorLogger.error(`Failed to send invitation email for ${email}: ${String(err)}`, traceId);
+  }
 };
 
 const handleResetPassword = async (req: KeycloakRequest, res: Response) => {
