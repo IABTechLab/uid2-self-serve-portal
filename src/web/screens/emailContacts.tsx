@@ -1,6 +1,5 @@
 import { Suspense, useContext } from 'react';
-import { useRevalidator } from 'react-router-dom';
-import { defer, useLoaderData } from 'react-router-typesafe';
+import { Await, useRevalidator } from 'react-router-dom';
 
 import { Loading } from '../components/Core/Loading/Loading';
 import { SuccessToast } from '../components/Core/Popups/Toast';
@@ -15,8 +14,7 @@ import {
   UpdateEmailContact,
 } from '../services/participant';
 import { handleErrorToast } from '../utils/apiError';
-import { AwaitTypesafe } from '../utils/AwaitTypesafe';
-import { makeParticipantLoader } from '../utils/loaderHelpers';
+import { makeParticipantLoader, useTypedLoaderData } from '../utils/loaderHelpers';
 import { RouteErrorBoundary } from '../utils/RouteErrorBoundary';
 import { PortalRoute } from './routeUtils';
 
@@ -24,11 +22,11 @@ import './emailContacts.scss';
 
 const loader = makeParticipantLoader((participantId) => {
   const emailContacts = GetEmailContacts(participantId);
-  return defer({ emailContacts });
+  return { emailContacts };
 });
 
 export function EmailContacts() {
-  const data = useLoaderData<typeof loader>();
+  const data = useTypedLoaderData<typeof loader>();
   const { participant } = useContext(ParticipantContext);
   const reloader = useRevalidator();
 
@@ -38,7 +36,7 @@ export function EmailContacts() {
       if (response.status === 200) {
         SuccessToast('Email contact removed.');
       }
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
     } catch (e: unknown) {
       handleErrorToast(e);
     }
@@ -50,7 +48,7 @@ export function EmailContacts() {
       if (response.status === 200) {
         SuccessToast('Email contact updated.');
       }
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
     } catch (e: unknown) {
       handleErrorToast(e);
     }
@@ -62,7 +60,7 @@ export function EmailContacts() {
       if (response.status === 201) {
         SuccessToast('Email contact added.');
       }
-      reloader.revalidate();
+      reloader.revalidate().catch(() => {});
     } catch (e: unknown) {
       handleErrorToast(e);
     }
@@ -77,7 +75,7 @@ export function EmailContacts() {
       </p>
       <ScreenContentContainer>
         <Suspense fallback={<Loading message='Loading email contacts...' />}>
-          <AwaitTypesafe resolve={data.emailContacts}>
+          <Await resolve={data.emailContacts}>
             {(emailContacts) => (
               <EmailContactsTable
                 emailContacts={emailContacts}
@@ -86,7 +84,7 @@ export function EmailContacts() {
                 onAddEmailContact={handleAddEmailContact}
               />
             )}
-          </AwaitTypesafe>
+          </Await>
         </Suspense>
       </ScreenContentContainer>
     </div>

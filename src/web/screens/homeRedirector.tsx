@@ -41,7 +41,7 @@ export function HomeRedirector() {
       }
 
       if (currentParticipant) {
-        navigate(`/participant/${currentParticipant.id}/home`);
+        await navigate(`/participant/${currentParticipant.id}/home`);
       }
     };
     // Wait for the current user: the request needs an authenticated, known user, and this

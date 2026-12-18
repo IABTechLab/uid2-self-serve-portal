@@ -1,22 +1,21 @@
 import { Suspense } from 'react';
-import { defer, useLoaderData } from 'react-router-typesafe';
+import { Await } from 'react-router-dom';
 
 import AuditTrailTable from '../components/AuditTrail/AuditTrailTable';
 import { Loading } from '../components/Core/Loading/Loading';
 import { ScreenContentContainer } from '../components/Core/ScreenContentContainer/ScreenContentContainer';
 import { GetParticipantAuditTrail } from '../services/auditTrailService';
-import { AwaitTypesafe } from '../utils/AwaitTypesafe';
-import { makeParticipantLoader } from '../utils/loaderHelpers';
+import { makeParticipantLoader, useTypedLoaderData } from '../utils/loaderHelpers';
 import { RouteErrorBoundary } from '../utils/RouteErrorBoundary';
 import { PortalRoute } from './routeUtils';
 
 const loader = makeParticipantLoader((participantId) => {
   const auditTrail = GetParticipantAuditTrail(participantId);
-  return defer({ auditTrail });
+  return { auditTrail };
 });
 
 function AuditTrail() {
-  const data = useLoaderData<typeof loader>();
+  const data = useTypedLoaderData<typeof loader>();
 
   return (
     <>
@@ -27,9 +26,9 @@ function AuditTrail() {
       </p>
       <ScreenContentContainer>
         <Suspense fallback={<Loading message='Loading audit trail...' />}>
-          <AwaitTypesafe resolve={data.auditTrail}>
+          <Await resolve={data.auditTrail}>
             {(auditTrail) => <AuditTrailTable auditTrail={auditTrail} />}
-          </AwaitTypesafe>
+          </Await>
         </Suspense>
       </ScreenContentContainer>
     </>

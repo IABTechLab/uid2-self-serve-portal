@@ -1,6 +1,5 @@
 import { Suspense, useContext, useEffect, useState } from 'react';
-import { useNavigate, useRevalidator } from 'react-router-dom';
-import { defer, makeLoader, useLoaderData } from 'react-router-typesafe';
+import { Await, useNavigate, useRevalidator } from 'react-router-dom';
 
 import { ParticipantDTO } from '../../api/entities/Participant';
 import { Loading } from '../components/Core/Loading/Loading';
@@ -20,18 +19,20 @@ import {
   UpdateParticipantForm,
 } from '../services/participant';
 import { GetAllParticipantTypes } from '../services/participantType';
-import { AwaitTypesafe, resolveAll } from '../utils/AwaitTypesafe';
+import { makeLoader, useTypedLoaderData } from '../utils/loaderHelpers';
+import { resolveAll } from '../utils/resolveAll';
 import { RouteErrorBoundary } from '../utils/RouteErrorBoundary';
 import { PortalRoute } from './routeUtils';
 
 import './manageParticipants.scss';
 
 const loader = makeLoader(() => {
-  return defer({
+  const participantTypes = GetAllParticipantTypes();
+  const apiRoles = GetAllEnabledApiRoles();
+  return {
     participants: GetAllParticipants(),
-    participantTypes: GetAllParticipantTypes(),
-    apiRoles: GetAllEnabledApiRoles(),
-  });
+    participantTypesAndApiRoles: resolveAll({ participantTypes, apiRoles }),
+  };
 });
 
 function ManageParticipants() {
@@ -42,12 +43,12 @@ function ManageParticipants() {
 
   useEffect(() => {
     if (!LoggedInUser?.user?.isUid2Support && participant) {
-      navigate(`/participant/${participant.id}/home`);
+      Promise.resolve(navigate(`/participant/${participant.id}/home`)).catch(() => {});
       ErrorToast(`You do not have access to this page. Rerouting back to Home.`);
     }
   });
 
-  const data = useLoaderData<typeof loader>();
+  const data = useTypedLoaderData<typeof loader>();
 
   const reloader = useRevalidator();
 
@@ -62,12 +63,12 @@ function ManageParticipants() {
       setParticipant(p);
     }
     SuccessToast('Participant updated.');
-    reloader.revalidate();
+    reloader.revalidate().catch(() => {});
   };
 
   const onAddParticipant = async (form: AddParticipantForm) => {
     const response = await AddParticipant(form);
-    reloader.revalidate();
+    reloader.revalidate().catch(() => {});
     return response;
   };
 
@@ -90,12 +91,7 @@ function ManageParticipants() {
       </div>
       <ScreenContentContainer>
         <Suspense fallback={<Loading />}>
-          <AwaitTypesafe
-            resolve={resolveAll({
-              participantTypes: data.participantTypes,
-              apiRoles: data.apiRoles,
-            })}
-          >
+          <Await resolve={data.participantTypesAndApiRoles}>
             {(loadedData) => (
               <>
                 {showAddParticipantsDialog && (
@@ -107,7 +103,7 @@ function ManageParticipants() {
                   />
                 )}
                 <Suspense fallback={<Loading />}>
-                  <AwaitTypesafe resolve={data.participants}>
+                  <Await resolve={data.participants}>
                     {(participants) => (
                       <ParticipantManagementTable
                         participants={participants}
@@ -116,11 +112,11 @@ function ManageParticipants() {
                         onUpdateParticipant={onUpdateParticipant}
                       />
                     )}
-                  </AwaitTypesafe>
+                  </Await>
                 </Suspense>
               </>
             )}
-          </AwaitTypesafe>
+          </Await>
         </Suspense>
       </ScreenContentContainer>
     </div>
