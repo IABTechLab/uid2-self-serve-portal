@@ -16,3 +16,11 @@ COPY src/database/migrations/* ./src/database/migrations/
 # so --omit=dev keeps them while excluding the SPA build toolchain (storybook, rollup,
 # svgo, node-tar, etc.) whose HIGH-severity CVEs are not on this one-shot job's path.
 RUN npm ci --omit=dev
+
+# Remove the base-image-bundled npm/corepack (as in Dockerfile_ssportal): npm vendors a tar with
+# HIGH CVEs that no npm release fixes yet. Run package.json scripts with `node --run` instead.
+RUN NPM_DIR="$(npm root -g)" \
+    && rm -rf "$NPM_DIR/npm" "$NPM_DIR/corepack" \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+
+CMD ["node", "--run", "knex:migrate:latest"]
