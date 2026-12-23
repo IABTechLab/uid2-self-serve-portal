@@ -281,10 +281,7 @@ You will want to assign some API Permissions to your participant in the `Manage 
 
       ```
 
-1. If you wish to test uid2-admin service with Okta auth enabled, ensure that you have set `SSP_OKTA_AUTH_DISABLED` to false in your `.env`, and fill in the `SSP_OKTA_CLIENT_SECRET` value. You will also need to update `is_auth_disabled` to false in your uid2-admin local-config.json, and fill in the `okta_client_secret` value.
-   - You can find the keys for local testing in 1Password under "Okta localhost deployment".
-   - Make sure you use the key from the uid2-self-serve-portal subsection for ssportal and the value from the uid2-admin subsection for admin.
-   - You will need to restart the api (i.e. `npm run api`) after updating your `.env` file.
+1. Okta auth between the portal and uid2-admin is disabled for local development (`SSP_OKTA_AUTH_DISABLED = true`). To test with Okta auth enabled, use the test environment.
 
 ### Troubleshooting
 
