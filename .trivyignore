@@ -299,3 +299,15 @@ CVE-2026-136270 exp:2027-06-14
 # CVE-2026-150442 — tedious (HIGH). Not vulnerable.
 # See: UID2-8609
 CVE-2026-150442 exp:2027-06-16
+
+# CVE-2026-146838 — glibc, glibc-common, glibc-langpack-en (HIGH). Not vulnerable.
+# See: UID2-8671
+CVE-2026-146838 exp:2027-12-24
+
+# CVE-2026-149235 — nspr, nss, nss-softokn, nss-softokn-freebl, nss-sysinit, nss-util (HIGH). Not vulnerable.
+# See: UID2-8672
+CVE-2026-149235 exp:2027-06-24
+
+# CVE-2026-139876 — axios (HIGH). Not vulnerable.
+# See: UID2-8684
+CVE-2026-139876 exp:2027-06-24
